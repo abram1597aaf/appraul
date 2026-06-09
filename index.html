@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Work Report">
+<meta name="theme-color" content="#2d6a4f">
+<title>Daily Work Report</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --border: #d8d3c8;
+    --accent: #2d6a4f;
+    --accent-light: #e8f5f0;
+    --text: #1a1a1a;
+    --muted: #7a7570;
+    --danger: #c0392b;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  header h1 {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  header p {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    letter-spacing: 0.05em;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .field-row.single { grid-template-columns: 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  input[type="date"],
+  input[type="time"],
+  input[type="text"],
+  input[type="number"] {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  input:focus { border-color: var(--accent); background: #fff; }
+
+  .hours-display {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    text-align: center;
+    padding: 10px;
+    background: var(--accent-light);
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .hours-display span {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+    font-weight: 400;
+    margin-top: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .labor-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .labor-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    background: var(--bg);
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .labor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .labor-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .labor-hours-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .btn-remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    transition: color 0.15s, background 0.15s;
+    font-family: var(--mono);
+    line-height: 1;
+  }
+
+  .btn-remove:hover { color: var(--danger); background: #fdf0ee; }
+
+  .divider-light {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 12px 0;
+  }
+
+  /* LOCATION ENTRIES */
+  .prop-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .prop-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 12px;
+    animation: slideIn 0.15s ease;
+  }
+
+  .prop-entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .prop-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .progress-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+    margin-top: 8px;
+  }
+
+  .progress-pct {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-light);
+    border-radius: 3px;
+    padding: 8px 8px;
+    text-align: center;
+    white-space: nowrap;
+    min-width: 76px;
+  }
+
+  .completed-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .completed-toggle input[type="checkbox"] { display: none; }
+
+  .toggle-box {
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid var(--border);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+
+  .completed-toggle input:checked + .toggle-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .completed-toggle input:checked + .toggle-box::after {
+    content: '✓';
+    color: white;
+    font-size: 10px;
+    font-family: var(--mono);
+  }
+
+  .toggle-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .progress-section { transition: opacity 0.2s; }
+  .progress-section.hidden { opacity: 0.3; pointer-events: none; }
+
+  .btn-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: 1.5px dashed var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    margin-top: 4px;
+  }
+
+  .btn-add:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  /* BLOCK ENTRIES inside a property */
+  .block-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+
+  .block-entry {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 10px 10px 12px;
+    border-left: 2px solid var(--accent);
+    animation: slideIn 0.15s ease;
+  }
+
+  .block-entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .btn-add-block {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 6px;
+    background: none;
+    border: 1px dashed #b5d5c8;
+    border-radius: 3px;
+    color: #6aab8e;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    margin-top: 4px;
+  }
+
+  .btn-add-block:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .btn-add-prop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px;
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    margin-top: 8px;
+  }
+
+  .btn-add-prop:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn-action {
+    padding: 13px 16px;
+    border-radius: 4px;
+    border: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn-action:active { transform: scale(0.98); }
+  .btn-copy { background: var(--accent); color: white; }
+  .btn-preview { background: var(--text); color: white; }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0;
+  }
+
+  @media (min-width: 480px) {
+    .overlay {
+      align-items: center;
+      padding: 20px;
+    }
+  }
+
+  .overlay.active { display: flex; }
+
+  .preview-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    border-radius: 0;
+    padding: 28px 20px 40px;
+    position: relative;
+  }
+
+  @media (min-width: 480px) {
+    .preview-modal {
+      max-width: 480px;
+      max-height: 95vh;
+      border-radius: 4px;
+      padding: 32px 28px 40px;
+    }
+  }
+
+  .preview-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: var(--mono);
+    padding: 4px 8px;
+  }
+
+  .report-out {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: #111;
+  }
+
+  .report-out .r-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .report-out .r-date {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 18px;
+  }
+
+  .report-out .r-divider {
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 14px 0;
+  }
+
+  .report-out .r-section { margin-bottom: 10px; }
+
+  .report-out .r-key {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #999;
+    margin-bottom: 1px;
+  }
+
+  .report-out .r-val { font-size: 13.5px; color: #111; }
+
+  .report-out .r-labor { margin-bottom: 20px; }
+
+  .report-out .r-labor-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #111;
+    margin-bottom: 2px;
+  }
+
+  .report-out .r-labor-time {
+    font-size: 12.5px;
+    color: #666;
+    margin-bottom: 6px;
+  }
+
+  .report-out .r-vehicle {
+    font-size: 12.5px;
+    color: #333;
+    margin-bottom: 3px;
+  }
+
+  .report-out .r-vehicle-label {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #999;
+  }
+
+  .report-out .r-prop {
+    padding-left: 10px;
+    border-left: 2px solid #2d6a4f;
+    margin-bottom: 8px;
+    margin-top: 6px;
+  }
+
+  .report-out .r-prop-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: #1a1a1a;
+    margin-bottom: 3px;
+  }
+
+  .report-out .r-block {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #333;
+    margin-bottom: 2px;
+  }
+
+  .report-out .r-block-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-green { background: #27ae60; }
+  .dot-orange { background: #e07b00; }
+  .dot-red { background: #c0392b; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--accent);
+    color: white;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 3px;
+    transition: transform 0.25s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Daily Work Report</h1>
+  <p>Vineyard Field Operations</p>
+</header>
+
+<div class="card">
+  <div class="section-label">Shift Info</div>
+  <div class="field-row">
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="report-date">
+    </div>
+    <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;">
+      <div class="hours-display" id="total-hours-display">
+        0h 00m
+        <span>Total Hours Worked</span>
+      </div>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label>Start Time</label>
+      <input type="time" id="shift-start" oninput="calcShiftHours()">
+    </div>
+    <div class="field">
+      <label>End Time</label>
+      <input type="time" id="shift-end" oninput="calcShiftHours()">
+    </div>
+  </div>
+  <label class="completed-toggle" for="break-toggle" style="margin-top:4px;">
+    <input type="checkbox" id="break-toggle" onchange="calcShiftHours()">
+    <span class="toggle-box"></span>
+    <span class="toggle-label">Deduct 30 min break</span>
+  </label>
+</div>
+
+<div class="card">
+  <div class="section-label">Tasks</div>
+  <div class="labor-list" id="labor-list"></div>
+  <button class="btn-add" onclick="addLabor()">+ Add Task</button>
+</div>
+
+<div class="actions">
+  <button class="btn-action btn-copy" onclick="copyReport()">Copy for WhatsApp</button>
+  <button class="btn-action btn-preview" onclick="showPreview()">Clean Preview</button>
+</div>
+
+<div class="overlay" id="preview-overlay" onclick="closePreview(event)">
+  <div class="preview-modal" id="preview-modal">
+    <button class="preview-close" onclick="closePreviewBtn()">✕</button>
+    <div class="report-out" id="preview-content"></div>
+    <div style="margin-top:20px;text-align:center;">
+      <button onclick="shareReportText()" style="background:none;border:1px solid #d8d3c8;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#7a7570;padding:8px 16px;cursor:pointer;">⬆ Share Report</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard ✓</div>
+
+<script>
+let laborCount = 0;
+const propCounts = {};  // propCounts[lid] = # of properties
+const blockCounts = {}; // blockCounts[lid-pid] = # of blocks per property
+const vehicleCounts = {}; // vehicleCounts[lid] = # of vehicles per task
+
+document.getElementById('report-date').valueAsDate = new Date();
+
+function calcShiftHours() {
+  const s = document.getElementById('shift-start').value;
+  const e = document.getElementById('shift-end').value;
+  const el = document.getElementById('total-hours-display');
+  if (!s || !e) { el.childNodes[0].textContent = '0h 00m'; return; }
+  const [sh,sm] = s.split(':').map(Number);
+  const [eh,em] = e.split(':').map(Number);
+  let mins = (eh*60+em) - (sh*60+sm);
+  if (mins < 0) mins += 24*60;
+  const deduct = document.getElementById("break-toggle").checked;
+  if (deduct) mins = Math.max(0, mins - 30);
+  el.childNodes[0].textContent = `${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m`;
+}
+
+function calcLaborHours(lid) {
+  const s = document.getElementById(`ls-${lid}`).value;
+  const e = document.getElementById(`le-${lid}`).value;
+  const badge = document.getElementById(`lh-${lid}`);
+  if (!s || !e) { badge.textContent = ''; return; }
+  const [sh,sm] = s.split(':').map(Number);
+  const [eh,em] = e.split(':').map(Number);
+  let mins = (eh*60+em) - (sh*60+sm);
+  if (mins < 0) mins += 24*60;
+  const breakEl = document.getElementById(`lbreak-${lid}`);
+  if (breakEl && breakEl.checked) mins = Math.max(0, mins - 30);
+  badge.textContent = `${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m`;
+}
+
+function calcProgress(lid, pid, bid) {
+  const completedEl = document.getElementById(`completed-${lid}-${pid}-${bid}`);
+  if (completedEl && completedEl.checked) return;
+  const contEl = document.getElementById(`continuing-${lid}-${pid}-${bid}`);
+  const continuing = contEl && contEl.checked;
+
+  const addedRows = parseInt(document.getElementById(`prog-added-${lid}-${pid}-${bid}`).value) || 0;
+  const totalRows = parseInt(document.getElementById(`prog-total-${lid}-${pid}-${bid}`).value) || 0;
+
+  let startDone = 0;
+  let startTotal = 0;
+  if (continuing) {
+    startDone = parseInt(document.getElementById(`prog-start-done-${lid}-${pid}-${bid}`).value) || 0;
+    startTotal = parseInt(document.getElementById(`prog-start-total-${lid}-${pid}-${bid}`).value) || 0;
+  }
+
+  const manualEl = document.getElementById(`manual-${lid}-${pid}-${bid}`);
+  const isManual = manualEl && manualEl.checked;
+  const resultEl = document.getElementById(`prog-result-${lid}-${pid}-${bid}`);
+
+  if (isManual) {
+    const manualPct = parseInt(document.getElementById(`prog-manual-${lid}-${pid}-${bid}`).value) || 0;
+    resultEl.textContent = `${manualPct}%`;
+    return;
+  }
+
+  const effectiveTotal = continuing && startTotal > 0 ? startTotal : totalRows;
+  if (effectiveTotal === 0) { resultEl.textContent = '—'; return; }
+  const totalDone = startDone + addedRows;
+  const pct = Math.min(100, Math.round((totalDone / effectiveTotal) * 100));
+  const display = continuing
+    ? `${startDone}+${addedRows}/${effectiveTotal} rows — ${pct}%`
+    : `${addedRows}/${effectiveTotal} rows — ${pct}%`;
+  resultEl.textContent = display;
+}
+
+function toggleCompleted(lid, pid, bid) {
+  const checked = document.getElementById(`completed-${lid}-${pid}-${bid}`).checked;
+  document.getElementById(`prog-section-${lid}-${pid}-${bid}`).classList.toggle('hidden', checked);
+}
+
+function toggleContinuing(lid, pid, bid) {
+  const checked = document.getElementById(`continuing-${lid}-${pid}-${bid}`).checked;
+  document.getElementById(`start-section-${lid}-${pid}-${bid}`).style.display = checked ? 'block' : 'none';
+  // hide total rows field when continuing (use start-total instead)
+  const totalField = document.getElementById(`total-field-${lid}-${pid}-${bid}`);
+  if (totalField) totalField.style.display = checked ? 'none' : 'block';
+  calcProgress(lid, pid, bid);
+}
+
+function toggleManual(lid, pid, bid) {
+  const manual = document.getElementById(`manual-${lid}-${pid}-${bid}`).checked;
+  document.getElementById(`auto-prog-${lid}-${pid}-${bid}`).style.display = manual ? 'none' : 'block';
+  document.getElementById(`manual-prog-${lid}-${pid}-${bid}`).style.display = manual ? 'block' : 'none';
+  calcProgress(lid, pid, bid);
+}
+
+function addBlock(lid, pid) {
+  const key = `${lid}-${pid}`;
+  if (!blockCounts[key]) blockCounts[key] = 0;
+  blockCounts[key]++;
+  const bid = blockCounts[key];
+  const list = document.getElementById(`block-list-${lid}-${pid}`);
+  const div = document.createElement('div');
+  div.className = 'block-entry';
+  div.id = `block-${lid}-${pid}-${bid}`;
+  div.innerHTML = `
+    <div class="block-entry-header">
+      <span class="prop-label">Block ${bid}</span>
+      <button class="btn-remove" onclick="removeBlock(${lid},${pid},${bid})">✕</button>
+    </div>
+    <div class="field-row single" style="margin-bottom:8px;">
+      <div class="field">
+        <label>Block</label>
+        <input type="text" id="pblock-${lid}-${pid}-${bid}" placeholder="e.g. A, B, Block F">
+      </div>
+    </div>
+    <label class="completed-toggle" for="completed-${lid}-${pid}-${bid}">
+      <input type="checkbox" id="completed-${lid}-${pid}-${bid}" onchange="toggleCompleted(${lid},${pid},${bid})">
+      <span class="toggle-box"></span>
+      <span class="toggle-label">Completed</span>
+    </label>
+    <div class="progress-section" id="prog-section-${lid}-${pid}-${bid}" style="margin-top:8px;">
+      <label class="completed-toggle" for="continuing-${lid}-${pid}-${bid}" style="margin-bottom:6px;">
+        <input type="checkbox" id="continuing-${lid}-${pid}-${bid}" onchange="toggleContinuing(${lid},${pid},${bid})">
+        <span class="toggle-box"></span>
+        <span class="toggle-label">Continuing from previous day</span>
+      </label>
+      <label class="completed-toggle" for="manual-${lid}-${pid}-${bid}" style="margin-bottom:8px;">
+        <input type="checkbox" id="manual-${lid}-${pid}-${bid}" onchange="toggleManual(${lid},${pid},${bid})">
+        <span class="toggle-box"></span>
+        <span class="toggle-label">Enter % manually</span>
+      </label>
+      <div id="start-section-${lid}-${pid}-${bid}" style="display:none;margin-bottom:8px;">
+        <div class="field-row">
+          <div class="field">
+            <label>Starting Rows Done</label>
+            <input type="number" id="prog-start-done-${lid}-${pid}-${bid}" placeholder="0" min="0" oninput="calcProgress(${lid},${pid},${bid})">
+          </div>
+          <div class="field">
+            <label>Total Rows</label>
+            <input type="number" id="prog-start-total-${lid}-${pid}-${bid}" placeholder="0" min="0" oninput="calcProgress(${lid},${pid},${bid})">
+          </div>
+        </div>
+      </div>
+      <div id="auto-prog-${lid}-${pid}-${bid}">
+        <div class="field-row" style="align-items:end;">
+          <div class="field">
+            <label>Rows Added Today</label>
+            <input type="number" id="prog-added-${lid}-${pid}-${bid}" placeholder="0" min="0" oninput="calcProgress(${lid},${pid},${bid})">
+          </div>
+          <div class="field" id="total-field-${lid}-${pid}-${bid}">
+            <label>Total Rows</label>
+            <input type="number" id="prog-total-${lid}-${pid}-${bid}" placeholder="0" min="0" oninput="calcProgress(${lid},${pid},${bid})">
+          </div>
+        </div>
+      </div>
+      <div id="manual-prog-${lid}-${pid}-${bid}" style="display:none;">
+        <div class="field">
+          <label>Progress (%)</label>
+          <input type="number" id="prog-manual-${lid}-${pid}-${bid}" placeholder="0" min="0" max="100" oninput="calcProgress(${lid},${pid},${bid})">
+        </div>
+      </div>
+      <div class="progress-pct" id="prog-result-${lid}-${pid}-${bid}" style="margin-top:6px;text-align:center;">—</div>
+    </div>
+    <div class="field-row single" style="margin-top:8px;">
+      <div class="field">
+        <label>Block Note (optional)</label>
+        <input type="text" id="bnote-${lid}-${pid}-${bid}" placeholder="e.g. Equipment issue on row 12">
+      </div>
+    </div>
+  `;
+  list.appendChild(div);
+}
+
+function removeBlock(lid, pid, bid) {
+  const el = document.getElementById(`block-${lid}-${pid}-${bid}`);
+  if (el) el.remove();
+}
+
+function addVehicle(lid) {
+  if (!vehicleCounts[lid]) vehicleCounts[lid] = 0;
+  vehicleCounts[lid]++;
+  const vid = vehicleCounts[lid];
+  const list = document.getElementById(`vehicle-list-${lid}`);
+  const div = document.createElement('div');
+  div.className = 'vehicle-entry';
+  div.id = `vehicle-${lid}-${vid}`;
+  div.innerHTML = `
+    <div class="block-entry-header">
+      <span class="prop-label">Vehicle ${vid}</span>
+      <button class="btn-remove" onclick="removeVehicle(${lid},${vid})">✕</button>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Tractor / Vehicle ID</label>
+        <input type="text" id="vtractor-${lid}-${vid}" placeholder="e.g. Tractor #12">
+      </div>
+      <div class="field">
+        <label>Implement ID (optional)</label>
+        <input type="text" id="vimplement-${lid}-${vid}" placeholder="e.g. Sprayer">
+      </div>
+    </div>
+  `;
+  list.appendChild(div);
+}
+
+function removeVehicle(lid, vid) {
+  const el = document.getElementById(`vehicle-${lid}-${vid}`);
+  if (el) el.remove();
+}
+
+function addProp(lid) {
+  if (!propCounts[lid]) propCounts[lid] = 0;
+  propCounts[lid]++;
+  const pid = propCounts[lid];
+  const key = `${lid}-${pid}`;
+  blockCounts[key] = 0;
+  const list = document.getElementById(`prop-list-${lid}`);
+  const div = document.createElement('div');
+  div.className = 'prop-entry';
+  div.id = `prop-${lid}-${pid}`;
+  div.innerHTML = `
+    <div class="prop-entry-header">
+      <span class="prop-label">Property ${pid}</span>
+      <button class="btn-remove" onclick="removeProp(${lid},${pid})">✕</button>
+    </div>
+    <div class="field-row single" style="margin-bottom:10px;">
+      <div class="field">
+        <label>Property</label>
+        <input type="text" id="pprop-${lid}-${pid}" placeholder="e.g. SF26">
+      </div>
+    </div>
+    <div class="block-list" id="block-list-${lid}-${pid}"></div>
+    <button class="btn-add-block" onclick="addBlock(${lid},${pid})">+ Add Block</button>
+  `;
+  list.appendChild(div);
+  addBlock(lid, pid);
+}
+
+function removeProp(lid, pid) {
+  const el = document.getElementById(`prop-${lid}-${pid}`);
+  if (el) el.remove();
+}
+
+function toggleGeneral(lid) {
+  const checked = document.getElementById(`lgeneral-${lid}`).checked;
+  const section = document.getElementById(`locations-section-${lid}`);
+  if (section) section.style.display = checked ? 'none' : 'block';
+}
+
+function addLabor() {
+  laborCount++;
+  const id = laborCount;
+  propCounts[id] = 0;
+  vehicleCounts[id] = 0;
+  const list = document.getElementById('labor-list');
+  const div = document.createElement('div');
+  div.className = 'labor-card';
+  div.id = `labor-${id}`;
+  div.innerHTML = `
+    <div class="labor-header">
+      <span class="labor-num">Task #${id}</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="labor-hours-badge" id="lh-${id}"></span>
+        <button class="btn-remove" onclick="removeLabor(${id})">✕</button>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div class="field">
+        <label>Description</label>
+        <input type="text" id="ldesc-${id}" placeholder="e.g. Equipment maintenance">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Start Time</label>
+        <input type="time" id="ls-${id}" oninput="calcLaborHours(${id})">
+      </div>
+      <div class="field">
+        <label>End Time</label>
+        <input type="time" id="le-${id}" oninput="calcLaborHours(${id})">
+      </div>
+    </div>
+    <div class="field-row single" style="margin-bottom:4px;">
+      <div class="field">
+        <label>Task Note (optional)</label>
+        <input type="text" id="lnote-${id}" placeholder="e.g. Interrupted due to rain">
+      </div>
+    </div>
+    <label class="completed-toggle" for="lbreak-${id}" style="margin-bottom:4px;">
+      <input type="checkbox" id="lbreak-${id}" onchange="calcLaborHours(${id})">
+      <span class="toggle-box"></span>
+      <span class="toggle-label">Deduct 30 min break</span>
+    </label>
+    <label class="completed-toggle" for="lgeneral-${id}" style="margin-bottom:4px;">
+      <input type="checkbox" id="lgeneral-${id}" onchange="toggleGeneral(${id})">
+      <span class="toggle-box"></span>
+      <span class="toggle-label">No location / General task</span>
+    </label>
+    <hr class="divider-light">
+    <div class="section-label" style="margin-bottom:8px;">Vehicles</div>
+    <div class="block-list" id="vehicle-list-${id}"></div>
+    <button class="btn-add-block" onclick="addVehicle(${id})">+ Add Vehicle</button>
+    <hr class="divider-light">
+    <div id="locations-section-${id}">
+      <div class="section-label" style="margin-bottom:8px;">Locations</div>
+      <div class="prop-list" id="prop-list-${id}"></div>
+      <button class="btn-add-prop" onclick="addProp(${id})">+ Add Property</button>
+    </div>
+  `;
+  list.appendChild(div);
+  addVehicle(id);
+  addProp(id);
+}
+
+function removeLabor(id) {
+  const el = document.getElementById(`labor-${id}`);
+  if (el) el.remove();
+}
+
+function formatDate(val) {
+  if (!val) return '—';
+  const [y,m,d] = val.split('-');
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const dt = new Date(y, m-1, d);
+  return `${days[dt.getDay()]}, ${months[m-1]} ${parseInt(d)}, ${y}`;
+}
+
+function formatTime(val) {
+  if (!val) return '—';
+  const [h, m] = val.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+
+function getProps(lid) {
+  const props = [];
+  const maxP = propCounts[lid] || 0;
+  for (let p = 1; p <= maxP; p++) {
+    if (!document.getElementById(`prop-${lid}-${p}`)) continue;
+    const property = document.getElementById(`pprop-${lid}-${p}`).value.trim();
+    const key = `${lid}-${p}`;
+    const maxB = blockCounts[key] || 0;
+    const blocks = [];
+    for (let b = 1; b <= maxB; b++) {
+      if (!document.getElementById(`block-${lid}-${p}-${b}`)) continue;
+      const completed = document.getElementById(`completed-${lid}-${p}-${b}`).checked;
+      const contEl = document.getElementById(`continuing-${lid}-${p}-${b}`);
+      const continuing = contEl && contEl.checked;
+      const addedRows = parseInt(document.getElementById(`prog-added-${lid}-${p}-${b}`)?.value) || 0;
+      const totalRows = parseInt(document.getElementById(`prog-total-${lid}-${p}-${b}`)?.value) || 0;
+      const startDone = continuing ? (parseInt(document.getElementById(`prog-start-done-${lid}-${p}-${b}`)?.value) || 0) : 0;
+      const startTotal = continuing ? (parseInt(document.getElementById(`prog-start-total-${lid}-${p}-${b}`)?.value) || 0) : 0;
+      const resultEl = document.getElementById(`prog-result-${lid}-${p}-${b}`);
+      const result = resultEl ? resultEl.textContent : '—';
+      const manualEl2 = document.getElementById(`manual-${lid}-${p}-${b}`);
+      const isManual = manualEl2 && manualEl2.checked;
+      const manualPct = isManual ? (parseInt(document.getElementById(`prog-manual-${lid}-${p}-${b}`)?.value) || 0) : null;
+      const bnote = document.getElementById(`bnote-${lid}-${p}-${b}`)?.value.trim() || '';
+      blocks.push({
+        block: document.getElementById(`pblock-${lid}-${p}-${b}`).value.trim(),
+        completed, continuing, addedRows, totalRows, startDone, startTotal, result,
+        isManual, manualPct, bnote
+      });
+    }
+    props.push({ property, blocks });
+  }
+  return props;
+}
+
+function buildReportData() {
+  const date = document.getElementById('report-date').value;
+  const shiftStart = document.getElementById('shift-start').value;
+  const shiftEnd = document.getElementById('shift-end').value;
+  const totalHours = document.getElementById('total-hours-display').childNodes[0].textContent;
+  const labors = [];
+  for (let i = 1; i <= laborCount; i++) {
+    if (!document.getElementById(`labor-${i}`)) continue;
+    const vehicles = [];
+    const maxV = vehicleCounts[i] || 0;
+    for (let v = 1; v <= maxV; v++) {
+      if (!document.getElementById(`vehicle-${i}-${v}`)) continue;
+      const tractor = document.getElementById(`vtractor-${i}-${v}`).value.trim();
+      const implement = document.getElementById(`vimplement-${i}-${v}`).value.trim();
+      if (tractor || implement) vehicles.push({ tractor, implement });
+    }
+    const lnote = document.getElementById(`lnote-${i}`)?.value.trim() || '';
+    const isGeneral = document.getElementById(`lgeneral-${i}`)?.checked || false;
+    labors.push({
+      desc: document.getElementById(`ldesc-${i}`).value.trim(),
+      ls: document.getElementById(`ls-${i}`).value,
+      le: document.getElementById(`le-${i}`).value,
+      lh: document.getElementById(`lh-${i}`).textContent,
+      lnote, isGeneral, vehicles,
+      props: isGeneral ? [] : getProps(i)
+    });
+  }
+  return { date, shiftStart, shiftEnd, totalHours, labors };
+}
+
+function buildPlainText(data) {
+  const { date, shiftStart, shiftEnd, totalHours, labors } = data;
+  let lines = [];
+  lines.push('📋 DAILY WORK REPORT');
+  lines.push(`📅 ${formatDate(date)}`);
+  lines.push('');
+  lines.push(`⏱ Shift: ${formatTime(shiftStart)} – ${formatTime(shiftEnd)}  |  Total: ${totalHours}`);
+  lines.push('');
+  lines.push('─────────────────────');
+  lines.push('TASKS');
+  lines.push('─────────────────────');
+  labors.forEach((l, i) => {
+    lines.push('');
+    lines.push(`[${i+1}] ${l.desc || '(No description)'}`);
+    lines.push(`    Time: ${formatTime(l.ls)} – ${formatTime(l.le)}  (${l.lh || '—'})`);
+    if (l.vehicles && l.vehicles.length) {
+      l.vehicles.forEach(v => {
+        const vstr = v.implement ? `${v.tractor} + ${v.implement}` : v.tractor;
+        if (vstr) lines.push(`    🚜 ${vstr}`);
+      });
+    }
+    if (l.lnote) lines.push(`    📝 ${l.lnote}`);
+    if (!l.isGeneral) {
+      l.props.forEach(p => {
+        lines.push(`    📍 ${p.property || '(No property)'}`);
+        p.blocks.forEach(b => {
+          let status = '';
+          if (b.completed) {
+            status = '✅ Completed';
+          } else if (b.result && b.result !== '—') {
+            status = b.continuing
+              ? `Start: ${b.startDone}/${b.startTotal} rows · +${b.addedRows} today · ${b.result}`
+              : b.result;
+          } else {
+            status = 'No progress';
+          }
+          lines.push(`       · ${b.block || '(No block)'} — ${status}`);
+          if (b.bnote) lines.push(`         💬 ${b.bnote}`);
+        });
+      });
+    }
+  });
+  lines.push('');
+  lines.push('─────────────────────');
+  return lines.join('\n');
+}
+
+function copyReport() {
+  navigator.clipboard.writeText(buildPlainText(buildReportData())).then(() => {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  });
+}
+
+function buildPreviewHTML(data) {
+  const { date, shiftStart, shiftEnd, totalHours, labors } = data;
+
+  const S = {
+    wrap: 'font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.85;color:#111;',
+    title: 'font-size:16px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:2px;display:block;',
+    date: 'font-size:13px;color:#555;margin-bottom:18px;display:block;',
+    divider: 'border:none;border-top:1px solid #ddd;margin:14px 0;',
+    key: 'font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:#999;margin-bottom:1px;display:block;',
+    val: 'font-size:13.5px;color:#111;margin-bottom:10px;display:block;',
+    laborWrap: 'margin-bottom:20px;',
+    laborTitle: 'font-weight:600;font-size:14px;color:#111;margin-bottom:2px;display:block;',
+    laborTime: 'font-size:12.5px;color:#666;margin-bottom:6px;display:block;',
+    vehicleRow: 'font-size:12.5px;color:#333;margin-bottom:3px;display:block;',
+    vehicleLabel: 'font-size:9.5px;text-transform:uppercase;letter-spacing:0.1em;color:#999;margin-right:4px;',
+    propWrap: 'padding-left:10px;border-left:2px solid #2d6a4f;margin-bottom:8px;margin-top:6px;',
+    propName: 'font-weight:600;font-size:13px;color:#1a1a1a;margin-bottom:3px;display:block;',
+    blockRow: 'display:flex;align-items:center;gap:6px;font-size:12.5px;color:#333;margin-bottom:2px;',
+    dot: 'width:9px;height:9px;border-radius:50%;flex-shrink:0;display:inline-block;',
+  };
+
+  let html = `<div style="${S.wrap}">`;
+  html += `<span style="${S.title}">Daily Work Report</span>`;
+  html += `<span style="${S.date}">${formatDate(date)}</span>`;
+  html += `<hr style="${S.divider}">`;
+  html += `<span style="${S.key}">Shift</span><span style="${S.val}">${formatTime(shiftStart)} – ${formatTime(shiftEnd)}</span>`;
+  html += `<span style="${S.key}">Total Hours</span><span style="${S.val}">${totalHours}</span>`;
+  html += `<hr style="${S.divider}">`;
+  html += `<span style="${S.key};margin-bottom:10px;display:block;">Tasks</span>`;
+
+  labors.forEach((l) => {
+    html += `<div style="${S.laborWrap}">`;
+    html += `<span style="${S.laborTitle}">${l.desc || '(No description)'}</span>`;
+    html += `<span style="${S.laborTime}">${formatTime(l.ls)} – ${formatTime(l.le)} · ${l.lh || '—'}</span>`;
+
+    if (l.vehicles && l.vehicles.length) {
+      l.vehicles.forEach(v => {
+        if (v.tractor) html += `<span style="${S.vehicleRow}"><span style="${S.vehicleLabel}">Tractor</span>${v.tractor}</span>`;
+        if (v.implement) html += `<span style="${S.vehicleRow}"><span style="${S.vehicleLabel}">Implement</span>${v.implement}</span>`;
+      });
+    }
+
+    l.props.forEach(p => {
+      html += `<div style="${S.propWrap}">`;
+      html += `<span style="${S.propName}">${p.property || '(No property)'}</span>`;
+      p.blocks.forEach(b => {
+        let dotColor = '#c0392b';
+        let statusText = 'No progress';
+        if (b.completed) {
+          dotColor = '#27ae60';
+          statusText = 'Completed';
+        } else if (b.result && b.result !== '—') {
+          const pctMatch = b.result.match(/(\d+)%$/);
+          const pctNum = pctMatch ? parseInt(pctMatch[1]) : 0;
+          dotColor = pctNum > 0 ? '#e07b00' : '#c0392b';
+          statusText = b.isManual
+            ? `${b.result}`
+            : b.continuing
+              ? `Start: ${b.startDone}/${b.startTotal} · +${b.addedRows} today · ${b.result}`
+              : b.result;
+        }
+        html += `<div style="${S.blockRow}"><span style="${S.dot}background:${dotColor};"></span><span>${b.block || '(No block)'} — ${statusText}</span></div>`;
+        if (b.bnote) html += `<div style="font-size:11px;color:#888;font-style:italic;padding-left:15px;margin-bottom:2px;">💬 ${b.bnote}</div>`;
+      });
+      html += `</div>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `</div>`;
+  return html;
+}
+
+async function shareReportText() {
+  const text = buildPlainText(buildReportData());
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+    } catch(e) {}
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    });
+  }
+}
+
+function showPreview() {
+  document.getElementById('preview-content').innerHTML = buildPreviewHTML(buildReportData());
+  document.getElementById('preview-overlay').classList.add('active');
+}
+
+function closePreview(e) {
+  if (e.target === document.getElementById('preview-overlay'))
+    document.getElementById('preview-overlay').classList.remove('active');
+}
+
+function closePreviewBtn() {
+  document.getElementById('preview-overlay').classList.remove('active');
+}
+
+addLabor();
+
+// ── PWA MANIFEST (inline, no server needed) ──────────────────────────
+// manifest.json loaded from file
+
+// ── SERVICE WORKER (inline via blob) ─────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ── AUTO-SAVE to localStorage ─────────────────────────────────────────
+function saveToStorage() {
+  try {
+    const data = {
+      date: document.getElementById('report-date').value,
+      shiftStart: document.getElementById('shift-start').value,
+      shiftEnd: document.getElementById('shift-end').value,
+      breakOn: document.getElementById('break-toggle').checked,
+      laborCount,
+      propCounts: JSON.parse(JSON.stringify(propCounts)),
+      blockCounts: JSON.parse(JSON.stringify(blockCounts)),
+      vehicleCounts: JSON.parse(JSON.stringify(vehicleCounts)),
+    };
+    localStorage.setItem('wr-meta', JSON.stringify(data));
+
+    // save all input values
+    const inputs = {};
+    document.querySelectorAll('input').forEach(el => {
+      if (el.id) inputs[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    localStorage.setItem('wr-inputs', JSON.stringify(inputs));
+  } catch(e) {}
+}
+
+function loadFromStorage() {
+  try {
+    const meta = JSON.parse(localStorage.getItem('wr-meta'));
+    if (!meta) return;
+
+    document.getElementById('report-date').value = meta.date || '';
+    document.getElementById('shift-start').value = meta.shiftStart || '';
+    document.getElementById('shift-end').value = meta.shiftEnd || '';
+    document.getElementById('break-toggle').checked = meta.breakOn || false;
+
+    // restore labors/props/blocks/vehicles
+    Object.assign(propCounts, meta.propCounts || {});
+    Object.assign(blockCounts, meta.blockCounts || {});
+    Object.assign(vehicleCounts, meta.vehicleCounts || {});
+
+    const savedLabor = meta.laborCount || 0;
+    // add extra labors (first was added by addLabor() on load)
+    for (let i = 2; i <= savedLabor; i++) addLabor();
+
+    // restore props, blocks, vehicles for each labor
+    for (let lid = 1; lid <= savedLabor; lid++) {
+      const maxP = meta.propCounts[lid] || 0;
+      for (let p = 2; p <= maxP; p++) addProp(lid);
+      for (let p = 1; p <= maxP; p++) {
+        const key = `${lid}-${p}`;
+        const maxB = meta.blockCounts[key] || 0;
+        for (let b = 2; b <= maxB; b++) addBlock(lid, p);
+      }
+      const maxV = meta.vehicleCounts[lid] || 0;
+      for (let v = 2; v <= maxV; v++) addVehicle(lid);
+    }
+
+    // restore input values
+    const inputs = JSON.parse(localStorage.getItem('wr-inputs') || '{}');
+    Object.entries(inputs).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === 'checkbox') {
+        el.checked = val;
+        if (id.startsWith('completed-')) {
+          const parts = id.replace('completed-','').split('-');
+          toggleCompleted(...parts);
+        }
+        if (id.startsWith('continuing-')) {
+          const parts = id.replace('continuing-','').split('-');
+          toggleContinuing(...parts);
+        }
+        if (id.startsWith('lbreak-')) {
+          calcLaborHours(id.replace('lbreak-',''));
+        }
+      } else {
+        el.value = val;
+      }
+    });
+
+    calcShiftHours();
+    // recalc all labor hours and progress
+    for (let lid = 1; lid <= savedLabor; lid++) {
+      calcLaborHours(lid);
+      const maxP = meta.propCounts[lid] || 0;
+      for (let p = 1; p <= maxP; p++) {
+        const key = `${lid}-${p}`;
+        const maxB = meta.blockCounts[key] || 0;
+        for (let b = 1; b <= maxB; b++) calcProgress(lid, p, b);
+      }
+    }
+  } catch(e) { console.warn('Could not restore session:', e); }
+}
+
+// Auto-save on any input change
+document.addEventListener('input', saveToStorage);
+document.addEventListener('change', saveToStorage);
+
+// Add reset button to clear the day
+const resetBtn = document.createElement('button');
+resetBtn.textContent = 'New Day — Clear All';
+resetBtn.style.cssText = 'display:block;width:100%;margin-top:12px;padding:11px;background:none;border:1px solid #d8d3c8;border-radius:4px;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#7a7570;cursor:pointer;';
+resetBtn.onclick = () => {
+  if (confirm('Clear all data and start a new report?')) {
+    localStorage.removeItem('wr-meta');
+    localStorage.removeItem('wr-inputs');
+    location.reload();
+  }
+};
+document.querySelector('.actions').after(resetBtn);
+
+// Load saved data on start
+window.addEventListener('load', () => {
+  // small delay to let DOM settle
+  setTimeout(loadFromStorage, 100);
+});
+</script>
+</body>
+</html>
